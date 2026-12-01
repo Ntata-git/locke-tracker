@@ -1,0 +1,44 @@
+LOCKE TRACKER - Windows (v1.1)
+App gratuita hecha por fans para llevar retos Locke (Nuzlocke, Randomlocke,
+Soul Link...). Sin relación con Nintendo, Game Freak ni The Pokémon Company.
+
+1. IMPORTANTE: descomprime la carpeta completa antes de abrir el programa
+   (clic derecho en el .zip > Extraer todo).
+2. Abre "Locke Tracker.exe".
+   La primera vez Windows puede mostrar "Windows protegió tu PC": pulsa
+   "Más información" y luego "Ejecutar de todas formas" (pasa con cualquier
+   programa que no esté firmado digitalmente).
+3. Los sprites se cargan desde internet: necesitas conexión para verlos.
+4. La partida se AUTOGUARDA sola (copia en Documentos\Locke Tracker\autoguardado.txt).
+   Cada partida tiene además su archivo en Documentos\Locke Tracker\partidas.
+   En "Partidas" puedes llevar varios Lockes a la vez y cambiar de uno a otro.
+   Con "Guardar" descargas una copia .txt para pasarla a otra persona, que la abre en "Partidas" > "Abrir archivo .txt".
+   Para compartir un Locke (reglas, niveles y vidas) basta con pasar el .txt.
+
+5. VINCULAR CON EL EMULADOR (se rellena sola al guardar en el juego):
+   Ajustes > "Vincular con el juego" > "Elegir archivo de guardado" y elige el
+   archivo "main" de tu emulador (también puedes arrastrarlo a la ventana).
+   - GBA (mGBA, VBA-M…): Rubí, Zafiro, Esmeralda, Rojo Fuego, Verde Hoja (archivo .sav,
+     en la misma carpeta que la ROM). Funciona igual con ROMs randomizadas.
+   - 3DS (Lime3DS, Citra, Azahar): X/Y, Rubí Omega/Zafiro Alfa, Sol/Luna, Ultrasol/Ultraluna.
+     En el emulador: clic derecho en el juego > "Abrir ubicación de los datos de guardado".
+   - Switch (Ryujinx, Yuzu): Espada y Escudo (archivo "main") y Diamante Brillante / Perla Reluciente (archivo "SaveData.bin").
+   Pon el nombre MUERTOS a una caja (o elige la caja del cementerio en Ajustes): lo que
+   metas ahí va al cementerio y resta una vida. Los regalos y lugares que no están en el
+   mapa se añaden solos como zona extra.
+   La app solo lee el archivo: nunca lo modifica.
+
+Si algo falla, el programa guarda un registro en:
+  %APPDATA%\Locke Tracker\errores.log
+
+¿La ventana se queda en gris o la app va rara?
+  La app usa la tarjeta gráfica para ir más fluida. Si falla, se reinicia sola en
+  modo seguro. Si aun así se queda en gris, abre "Locke Tracker (modo seguro).bat".
+
+SI LA APP SE CIERRA O SALE "LA VENTANA DEJÓ DE RESPONDER":
+   La app prueba sola, en este orden: normal > modo seguro (sin tarjeta gráfica) >
+   modo compatible (para PCs con antivirus o programas que se meten en otras ventanas).
+   También puedes abrir directamente "Locke Tracker (modo compatible).bat".
+   Si aun así falla, envía el archivo de registro:
+   %APPDATA%\Locke Tracker\errores.log
+   (pega esa ruta en la barra del Explorador de archivos y pulsa Enter).

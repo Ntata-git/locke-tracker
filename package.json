@@ -1,0 +1,17 @@
+{
+  "name": "locke-tracker",
+  "private": true,
+  "version": "1.1.0",
+  "description": "Tracker gratuito para retos Locke de Pokémon (app de fans)",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "node scripts/build.js && electron app",
+    "package:win": "node scripts/build.js && node scripts/package-win.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.0",
+    "electron": "45.4.1",
+    "xlsx": "0.18.5"
+  }
+}
