@@ -13,7 +13,8 @@
 <p align="center">
   <a href="../../releases/latest"><b>⬇ Descargar la última versión</b></a> ·
   <a href="docs/GUIA.md">📖 Guía completa</a> ·
-  <a href="docs/Locke_Tracker_Guia.pdf">📄 Guía en PDF</a>
+  <a href="docs/Locke_Tracker_Guia.pdf">📄 Guía en PDF</a> ·
+  <a href="https://ko-fi.com/ntata">☕ Apoyar en Ko-fi</a>
 </p>
 
 <p align="center"><i>Creado por Ntata_ · Gratis y hecho por fans</i></p>
@@ -122,6 +123,10 @@ Las versiones publicadas se compilan con GitHub Actions (`.github/workflows/buil
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 Los binarios de Windows publicados en Releases se firman con el certificado de SignPath Foundation. Ver [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+
+## Apoyar el proyecto
+
+Locke Tracker es y será siempre gratis, sin anuncios y de código abierto. Si te ayuda en tus Lockes, puedes invitarme un café en **[Ko-fi](https://ko-fi.com/ntata)**: ayuda a pagar la firma de código y a sacar nuevas funciones, como el lector de partidas de Game Boy.
 
 ## Licencia
 
