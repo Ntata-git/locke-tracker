@@ -808,6 +808,7 @@ button:focus:not(:focus-visible){outline:none}
 #moveBody .st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
 #moveBody .st div{background:var(--bg2);border-radius:10px;padding:8px;text-align:center;font-size:11px;color:var(--muted);font-weight:800}
 #moveBody .st b{display:block;font-size:18px;color:var(--txt)}
+.langbtn{padding:0 9px!important}.langbtn svg{width:24px;height:16px;border-radius:3px;display:block;box-shadow:0 0 0 1.5px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -829,6 +830,7 @@ button:focus:not(:focus-visible){outline:none}
       <button class="btn white sm" id="saveBtn" title="Guardar una copia .txt (Ctrl+S)"><i data-ic="save"></i>Guardar</button>
       <button class="btn sm" id="loadBtn" title="Tus partidas: cambiar, crear o abrir un .txt (P)"><i data-ic="folder"></i>Partidas</button>
       <button class="btn sm" id="setBtn" title="Ajustes de la partida"><i data-ic="gear"></i>Ajustes</button>
+      <button class="btn sm iconly langbtn" id="langBtn" type="button" data-noi18n></button>
       <button class="btn sm iconly" id="helpBtn" title="Cómo se usa la app (?)" aria-label="Ayuda"><i data-ic="help"></i></button>
       <input type="file" id="loadInput" accept=".txt,.json,text/plain" hidden>
     </div>
@@ -1123,7 +1125,7 @@ button:focus:not(:focus-visible){outline:none}
     <div class="setsec" id="setLinkSec">
       <div class="sett">🔗 Vincular con el juego (emulador)</div>
       <div class="sethint">Elige el archivo de guardado de tu emulador y la app se rellena sola cada vez que guardes dentro del juego: equipo, caja, motes, niveles, shiny, movimientos, dónde lo atrapaste y medallas. Los Pokémon que pongas en la caja llamada <b>MUERTOS</b> (o CEMENTERIO, DEAD, RIP) van al cementerio; si no quieres renombrar ninguna, elige aquí qué caja es el cementerio. Los regalos y los lugares que no están en el mapa se añaden solos como zona extra. La app solo lee el archivo: nunca lo modifica.</div>
-      <div class="sethint" style="margin-top:6px">También puedes <b>arrastrar el archivo</b> a la ventana. Compatible por ahora con <b>GBA: Rubí, Zafiro, Esmeralda, Rojo Fuego y Verde Hoja</b> (archivo <code>.sav</code> de mGBA, VBA-M…), <b>X/Y, Rubí Omega/Zafiro Alfa, Sol/Luna y Ultrasol/Ultraluna</b> (archivo <code>main</code> de Lime3DS, Citra o Azahar) y con <b>Espada y Escudo</b> (archivo <code>main</code>) y <b>Diamante Brillante / Perla Reluciente</b> (archivo <code>SaveData.bin</code>) de Ryujinx o Yuzu. Pronto: DS y Game Boy.</div>
+      <div class="sethint" style="margin-top:6px">También puedes <b>arrastrar el archivo</b> a la ventana. Compatible por ahora con <b>GBA: Rubí, Zafiro, Esmeralda, Rojo Fuego y Verde Hoja</b> (archivo <code>.sav</code> de mGBA, VBA-M…), <b>DS: Diamante, Perla, Platino, HeartGold, SoulSilver, Negro, Blanco, Negro 2 y Blanco 2</b> (archivo <code>.sav</code> de melonDS o DeSmuME, junto a la ROM), <b>X/Y, Rubí Omega/Zafiro Alfa, Sol/Luna y Ultrasol/Ultraluna</b> (archivo <code>main</code> de Lime3DS, Citra o Azahar) y con <b>Espada y Escudo</b> (archivo <code>main</code>) y <b>Diamante Brillante / Perla Reluciente</b> (archivo <code>SaveData.bin</code>) de Ryujinx o Yuzu. Pronto: Game Boy.</div>
       <div class="linkstat" id="linkStat"></div>
       <div class="mfoot" style="justify-content:flex-start;flex-wrap:wrap;margin-top:8px">
         <button class="btn yellow sm" id="linkPick" type="button">🔗 Elegir archivo de guardado</button>
@@ -1249,7 +1251,7 @@ button:focus:not(:focus-visible){outline:none}
   <div class="mbox" role="dialog" aria-modal="true" style="width:min(560px,100%)">
     <h3>✦ CRÉDITOS</h3>
     <div class="credits">
-      <p><b>Locke Tracker v1.1</b> · creado por <b>Ntata_</b>. Gratis y para la comunidad.</p>
+      <p><b>Locke Tracker v1.2</b> · creado por <b>Ntata_</b>. Gratis y para la comunidad.</p>
       <p>📊 Datos de Pokémon, movimientos, habilidades, naturalezas, objetos y nombres en español: <a href="https://pokeapi.co" target="_blank" rel="noopener">PokeAPI</a> y <a href="https://github.com/pkmn" target="_blank" rel="noopener">@pkmn</a> (datos de Pokémon Showdown).</p>
       <p>🖼 Sprites: cargados desde el repositorio <a href="https://github.com/PokeAPI/sprites" target="_blank" rel="noopener">PokeAPI/sprites</a>. La app no incluye ninguna imagen de Pokémon.</p>
       <p>🗺 Nombres de lugares en español de España: <a href="https://www.wikidex.net" target="_blank" rel="noopener">WikiDex</a>.</p>
@@ -1396,6 +1398,140 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const num4 = n => String(n).padStart(4, '0');
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* =============== idioma (español / inglés) ===============
+   La app está escrita en español. En inglés, cada texto que aparece en pantalla se cambia
+   por su traducción (diccionario + patrones para los textos con datos variables). */
+const LANG = (() => { try { return localStorage.getItem('locke-lang') === 'en' ? 'en' : 'es'; } catch (e) { return 'es'; } })();
+document.documentElement.lang = LANG;
+const I18N = LANG === 'en' ? __I18N__ : null;
+const I18N_LC = new Map();
+if (I18N) for (const k in I18N) I18N_LC.set(k.toLocaleLowerCase('es'), I18N[k]);
+const isUp = s => /[A-ZÁÉÍÓÚÑ]/.test(s) && s === s.toLocaleUpperCase('es');
+const MESES = { enero: 'January', febrero: 'February', marzo: 'March', abril: 'April', mayo: 'May', junio: 'June', julio: 'July', agosto: 'August', septiembre: 'September', octubre: 'October', noviembre: 'November', diciembre: 'December',
+  ene: 'Jan', feb: 'Feb', mar: 'Mar', abr: 'Apr', may: 'May', jun: 'Jun', jul: 'Jul', ago: 'Aug', sept: 'Sep', sep: 'Sep', oct: 'Oct', nov: 'Nov', dic: 'Dec' };
+const DIAS = { lunes: 'Monday', martes: 'Tuesday', 'miércoles': 'Wednesday', jueves: 'Thursday', viernes: 'Friday', 'sábado': 'Saturday', domingo: 'Sunday' };
+// traduce un nombre propio o un dato (lugar, entrenador, movimiento…) si lo conoce
+const trw = s => { s = String(s); const t = trCore(s); return t === null ? s : t; };
+const L5 = (n, one, many) => n + ' ' + (+n === 1 ? one : many);
+const PATS = [
+  [/^Nv\.? ?(\d+)$/, (m, n) => 'Lv ' + n],
+  [/^\(Nv (\d+)\)$/, (m, n) => '(Lv ' + n + ')'],
+  [/^N\.º (\d+)$/, (m, n) => 'No. ' + n],
+  [/^N\.º (\d+) · Gen (\d+)$/, (m, n, g) => 'No. ' + n + ' · Gen ' + g],
+  [/^(\d+) Pokémon$/, (m, n) => n + ' Pokémon'],
+  [/^(\d+) capturas?$/, (m, n) => L5(n, 'catch', 'catches')],
+  [/^(\d+)\/(\d+) zonas$/, (m, a, b) => a + '/' + b + ' areas'],
+  [/^(\d+)\/(\d+) vencidos$/, (m, a, b) => a + '/' + b + ' defeated'],
+  [/^(\d+)\/(\d+) confirmadas$/, (m, a, b) => a + '/' + b + ' confirmed'],
+  [/^(\d+) (entrenadores|movimientos|eventos|zonas|caídos|vidas|medallas)$/, (m, n, w) => n + ' ' + { entrenadores: 'trainers', movimientos: 'moves', eventos: 'events', zonas: 'areas', 'caídos': 'fallen', vidas: 'lives', medallas: 'badges' }[w]],
+  [/^máx\. Nv (\d+)$/, (m, n) => 'max Lv ' + n],
+  [/^(\d+) en el equipo$/, (m, n) => n + ' on the team'],
+  [/^(\d+) en cajas$/, (m, n) => n + ' in boxes'],
+  [/^(\d+) nuevos?$/, (m, n) => n + ' new'],
+  [/^(\d+) muertos?$/, (m, n) => n + ' dead'],
+  [/^(\d+) lo supera$/, (m, n) => n + ' over it'],
+  [/^Leídos: (\d+) en el equipo$/, (m, n) => 'Read: ' + n + ' on the team'],
+  [/^Generación (\d+)$/, (m, n) => 'Generation ' + n],
+  [/^Generación (\d+) · mapa con (\d+) zonas en orden de historia\.$/, (m, g, n) => `Generation ${g} · map with ${n} areas in story order.`],
+  [/^en (\d+) zonas, (\d+) level caps$/, (m, a, b) => `in ${a} areas, ${b} level caps`],
+  [/^Medalla (\d+)$/, (m, n) => 'Badge ' + n],
+  [/^Caja (\d+)$/i, (m, n) => (isUp(m) ? 'BOX ' : 'Box ') + n],
+  [/^Hacia (.+)$/i, (m, p) => { const t = 'To ' + trw(p.replace(/^./, c => c.toUpperCase()).replace(/\S+/g, w => w[0] + w.slice(1).toLocaleLowerCase('es'))); return isUp(m) ? t.toUpperCase() : t; }],
+  [/^(.+) \(ocupada\)$/, (m, z) => trw(z) + ' (taken)'],
+  [/^(.+) — Level cap (\d+)$/, (m, n, c) => trw(n) + ' — Level cap ' + c],
+  [/^Capturaste (?:a |un shiny: )(.+?)(?: en (.+?))?(?: \(Nv (\d+)\)| · Nv (\d+))?$/, (m, w, z, a, b) => `You caught ${/un shiny/.test(m) ? 'a shiny: ' : ''}${w}${z ? ' at ' + trw(z) : ''}${a || b ? ' · Lv ' + (a || b) : ''}`],
+  [/^(.+?)(?: Nv (\d+))? murió$/, (m, w, n) => `${w}${n ? ' Lv ' + n : ''} died`],
+  [/^quedan (\d+) vidas$/, (m, n) => L5(n, 'life left', 'lives left')],
+  [/^Venciste a (.+?) \(level cap (\d+)\)$/, (m, w, c) => `You beat ${trw(w)} (level cap ${c})`],
+  [/^Venciste a (.+)$/, (m, w) => 'You beat ' + trw(w)],
+  [/^Captura fallida en (.+)$/, (m, z) => 'Failed catch at ' + trw(z)],
+  [/^(.+): captura fallida$/, (m, z) => trw(z) + ': failed catch'],
+  [/^Empieza la aventura en (.+)$/, (m, g) => 'The adventure begins in ' + trw(g)],
+  [/^Juego cambiado a (.+)$/, (m, g) => 'Game changed to ' + trw(g)],
+  [/^(.+) evolucionó de (.+) a (.+)$/, (m, w, a, b) => `${w} evolved from ${a} to ${b}`],
+  [/^¡(.+) evolucionó a (.+)!$/, (m, w, b) => `${w} evolved into ${b}!`],
+  [/^¡(.+) se unió al equipo!$/, (m, w) => `${w} joined the team!`],
+  [/^¡(.+) se unió a la caja!$/, (m, w) => `${w} went to the box!`],
+  [/^(.+) se unió al equipo$/, (m, w) => `${w} joined the team`],
+  [/^(.+) fue a la caja$/, (m, w) => `${w} went to the box`],
+  [/^(.+) volvió al equipo$/, (m, w) => `${w} is back on the team`],
+  [/^(.+) volvió a la caja$/, (m, w) => `${w} is back in the box`],
+  [/^(.+) volvió a la vida \(se deshizo su muerte\)$/, (m, w) => `${w} came back to life (death undone)`],
+  [/^(.+) se eliminó de la partida$/, (m, w) => `${w} was removed from the run`],
+  [/^⚠ (.+) supera el level cap \((\d+)\)$/, (m, w, c) => `⚠ ${w} is over the level cap (${c})`],
+  [/^✝ Descansa en paz, (.+?)(?: · (.+))?$/, (m, w, r) => '✝ Rest in peace, ' + w + (r ? ' · ' + trw(r) : '')],
+  [/^Reglas cargadas: (.+)$/, (m, w) => 'Rules loaded: ' + trw(w)],
+  [/^Niveles importados de (.+)$/, (m, w) => 'Levels imported from ' + w],
+  [/^Mapa actualizado: (\d+) zonas$/, (m, n) => `Map updated: ${n} areas`],
+  [/^Cargaste la partida de (.+) \((\d+) capturas\)$/, (m, w, n) => `You loaded ${w}'s run (${n} catches)`],
+  [/^Partida de (.+) cargada$/, (m, w) => `${w}'s run loaded`],
+  [/^Duelo vs (.+): (victoria|derrota|empate)$/, (m, w, r) => `Duel vs ${w}: ` + { victoria: 'win', derrota: 'loss', empate: 'draw' }[r]],
+  [/^Ruleta \((Pokémon|tipo|lista)\): (.+)$/, (m, k, w) => `Wheel (${{ 'Pokémon': 'Pokémon', tipo: 'type', lista: 'list' }[k]}): ${trw(w)}`],
+  [/^Generaste una imagen resumen$/, () => 'You made a summary image'],
+  [/^Tipo Hada (activado|desactivado) en esta partida$/, (m, a) => `Fairy type ${a === 'activado' ? 'on' : 'off'} in this run`],
+  [/^Ojo: el archivo es de (.+) y esta partida es de (.+)$/, (m, a, b) => `Careful: the file is from ${trw(a)} and this run is ${trw(b)}`],
+  [/^No encuentro "(.+)" en la lista de movimientos$/, (m, w) => `Can't find "${w}" in the move list`],
+  [/^Falta: (.+)\.$/, (m, w) => 'Missing: ' + w.split(', ').map(trw).join(', ') + '.'],
+  [/^No se pudo abrir el selector: (.*)$/, (m, w) => 'Couldn\'t open the picker: ' + w],
+  [/^📂 Partida cargada(?:: (.+))?$/, (m, w) => '📂 Run loaded' + (w ? ': ' + w : '')],
+  [/^💾 Guardado en (.+)$/, (m, w) => '💾 Saved in ' + w.replace(/^Documentos/, 'Documents')],
+  [/^✓ Autoguardado (\d+:\d+)$/, (m, t) => '✓ Autosaved ' + t],
+  [/^🔗 Juego (\d+:\d+)$/, (m, t) => '🔗 Game ' + t],
+  [/^🔗 Juego sincronizado: (.+)$/, (m, w) => '🔗 Game synced: ' + w.split(' · ').map(trw).join(' · ')],
+  [/^Vinculado a (.+)\. Se sincroniza solo al guardar en el juego \(pulsa para leer ahora\)\.$/, (m, w) => `Linked to ${w}. It syncs by itself when you save in-game (press to read now).`],
+  [/^(lunes|martes|miércoles|jueves|viernes|sábado|domingo), (\d+) de (\w+)$/, (m, d, n, mo) => `${DIAS[d]}, ${MESES[mo] || mo} ${n}`],
+  [/^(\d+) (ene|feb|mar|abr|may|jun|jul|ago|sept?|oct|nov|dic)\.?, (\d+:\d+)$/, (m, d, mo, t) => `${MESES[mo]} ${d}, ${t}`],
+  [/^(.+) \((.+)\)$/, (m, a, b) => { const x = trCore(a), y = trCore(b); return x === null && y === null ? null : (x ?? a) + ' (' + (y ?? b) + ')'; }]
+];
+function trCore(s){
+  if (!I18N || !s) return null;
+  if (Object.prototype.hasOwnProperty.call(I18N, s)) return I18N[s];
+  const lc = I18N_LC.get(s.toLocaleLowerCase('es'));
+  if (lc !== undefined) return isUp(s) ? lc.toUpperCase() : lc;
+  for (const [re, fn] of PATS) { const m = s.match(re); if (m) { const r = fn(...m); if (r !== null && r !== undefined) return r; } }
+  // símbolo al principio (emoji, ✝, ⚔…) + texto
+  const sym = s.match(/^([^\p{L}\p{N}"'¡¿(]+)(.+)$/u);
+  if (sym) { const r = trCore(sym[2]); if (r !== null) return sym[1] + r; }
+  // partes separadas por " · " o " / "
+  for (const sep of [' · ', ' / ', ' → ', ', ']) if (s.includes(sep)) {
+    const parts = s.split(sep); let any = false;
+    const out = parts.map(p => { const t = trCore(p.trim()); if (t !== null) { any = true; return t; } return p; });
+    if (any) return out.join(sep);
+  }
+  return null;
+}
+function tr(s){
+  if (!I18N || !s) return s;
+  const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/);
+  if (!m[2] || !/\p{L}/u.test(m[2])) return s;
+  const t = trCore(m[2]);
+  return t === null ? s : m[1] + t + m[3];
+}
+const I18N_ATTRS = ['placeholder', 'title', 'aria-label'];
+function trNode(n){
+  if (n.nodeType === 3) { const p = n.parentNode; if (p && /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)) return; if (p && p.closest && p.closest('[data-noi18n]')) return; const t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; return; }
+  if (n.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(n.nodeName) || (n.hasAttribute && n.hasAttribute('data-noi18n'))) return;
+  for (const a of I18N_ATTRS) { const v = n.getAttribute(a); if (v) { const t = tr(v); if (t !== v) n.setAttribute(a, t); } }
+  if (n.nodeName === 'INPUT' && (n.type === 'button' || n.type === 'submit') && n.value) n.value = tr(n.value);
+  for (let c = n.firstChild; c; c = c.nextSibling) trNode(c);
+}
+function startI18n(){
+  if (!I18N) return;
+  trNode(document.body); document.title = tr(document.title);
+  new MutationObserver(list => {
+    for (const r of list) {
+      if (r.type === 'childList') r.addedNodes.forEach(trNode);
+      else if (r.type === 'characterData') { const t = tr(r.target.nodeValue); if (t !== r.target.nodeValue) r.target.nodeValue = t; }
+      else if (r.type === 'attributes') { const v = r.target.getAttribute(r.attributeName); if (v) { const t = tr(v); if (t !== v) r.target.setAttribute(r.attributeName, t); } }
+    }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS });
+  new MutationObserver(() => { const t = tr(document.title); if (t !== document.title) document.title = t; }).observe(document.querySelector('title'), { childList: true, characterData: true, subtree: true });
+}
+// botón de bandera: muestra el idioma actual y cambia al otro
+const FLAG_ES = '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/></svg>';
+const FLAG_EN = '<svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0l60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0l60 40M60 0L0 40" stroke="#c8102e" stroke-width="3.2"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/></svg>';
+function setLang(l){ try { localStorage.setItem('locke-lang', l); } catch (e) {} if (typeof autosaveNow === 'function') { try { autosaveNow(); } catch (e) {} } location.reload(); }
 
 /* =============== preferencias del dispositivo =============== */
 const PREFS = { theme: 'dark', sprites: 'home', autosave: true, skin: 'roja' };
@@ -2478,9 +2614,9 @@ $('v-types').addEventListener('click', e => {
 /* =============== vincular con el juego (emulador) =============== */
 __SAVJS__
 const SAVTXT = __SAVTXT__;
-SAVPARSE.setGrowth(SAVTXT.gr); SAVPARSE.setGen3(SAVTXT.sp3, SAVTXT.it3);
+SAVPARSE.setGrowth(SAVTXT.gr); SAVPARSE.setGen3(SAVTXT.sp3, SAVTXT.it3); SAVPARSE.setGen4(SAVTXT.g4ch);
 const DEAD_BOX = /muert|cementer|dead|rip\b|tumba|grave|descans/i;
-const SAVGAMES = { swsh: ['espada', 'escudo'], bdsp: ['bdsp'], frlg: ['frlg'], e: ['rse'], rs: ['rse'], xy: ['xy'], oras: ['oras'], sm: ['sm'], usum: ['usum'] };
+const SAVGAMES = { swsh: ['espada', 'escudo'], bdsp: ['bdsp'], frlg: ['frlg'], e: ['rse'], rs: ['rse'], xy: ['xy'], oras: ['oras'], sm: ['sm'], usum: ['usum'], bw: ['bw'], b2w2: ['b2w2'], dppt: ['dppt'], hgss: ['hgss'] };
 const link = { err: '', sum: '', once: false, handle: null, name: '', mtime: 0, timer: null, needPerm: false, path: '', at: 0, busy: false };
 const normZ = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 function dexFor(sp, form){
@@ -2544,7 +2680,10 @@ function syncFromSave(res, manual){
     if (!m.zone) autoZone(m, txt(res.loc, sm.met));
     if (sm.level) m.level = sm.level;
     m.shiny = m.shiny || sm.shiny;
-    const nat = txt('nat', sm.nature), ab = txt('ab', sm.ability), it = txt('items', sm.item);
+    const nat = txt('nat', sm.nature), it = txt('items', sm.item);
+    // en GBA solo se guarda qué habilidad de la especie tiene (1.ª o 2.ª)
+    let ab = txt('ab', sm.ability);
+    if (!ab && sm.abilitySlot != null && d && d[6]) { const abs = String(d[6]).split('|').filter(a => !a.endsWith('*')); ab = abs[sm.abilitySlot] || abs[0] || ''; }
     if (nat) m.nature = nat; if (ab) m.ability = ab; m.item = it;
     const mv = sm.moves.map(i => txt('moves', i)).filter(Boolean); if (mv.length) m.moves = mv;
     if (m.status === 'dead') continue; // los muertos no vuelven
@@ -2808,6 +2947,7 @@ function showdownText(){
   return teamOf().map(m => {
     const L = [(m.nick ? m.nick + ' (' + enName(m.name) + ')' : enName(m.name)) + (m.item ? ' @ ' + en('items', m.item) : '')];
     if (m.ability) L.push('Ability: ' + en('abilities', m.ability));
+    if (m.shiny) L.push('Shiny: Yes');
     if (m.level) L.push('Level: ' + m.level);
     if (m.nature) L.push(en('natures', m.nature) + ' Nature');
     (m.moves || []).filter(Boolean).forEach(mv => L.push('- ' + en('moves', mv)));
@@ -3036,7 +3176,7 @@ function renderRules(){
   let n = 0;
   $('ruleList').innerHTML = S.rules.length ? cats.map(c => `<div class="lvsec"><h4>${esc(c)}</h4>` + S.rules.filter(r => r.c === c).map(r => `
     <div class="rule"><span class="num">${String(++n).padStart(2, '0')}</span>
-      <textarea rows="1" data-rule="${esc(r.id)}" maxlength="300">${esc(r.t)}</textarea>
+      <textarea rows="1" data-rule="${esc(r.id)}" maxlength="300">${esc(LANG === 'en' ? tr(r.t) : r.t)}</textarea>
       <div class="acts">
         <button class="rtag ${r.ok ? 'ok' : 'tbd'}" data-rtog="${esc(r.id)}" title="Cambiar estado">${r.ok ? '✓ Confirmada' : '? Por confirmar'}</button>
         <button class="btn sm ghost" data-rdel="${esc(r.id)}" title="Eliminar">✕</button>
@@ -3358,6 +3498,11 @@ setTimeout(restoreLink, 400);
 updateSaveState();
 refreshTypeSelects();
 render();
+// bandera del idioma (siempre visible arriba)
+$('langBtn').innerHTML = LANG === 'en' ? FLAG_EN : FLAG_ES;
+$('langBtn').title = LANG === 'en' ? 'Language: English · Cambiar a español' : 'Idioma: español · Switch to English';
+$('langBtn').onclick = () => setLang(LANG === 'en' ? 'es' : 'en');
+startI18n();
 maybeWelcome();
 // encendido de la carcasa
 if (!reduceMotion()) { document.body.classList.add('boot'); setTimeout(() => document.body.classList.remove('boot'), 1400); }

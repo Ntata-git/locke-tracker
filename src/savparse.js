@@ -59,7 +59,7 @@ const SAVPARSE = (() => {
     const sx = ((pid >>> 16) ^ (pid & 0xffff) ^ (tid >>> 16) ^ (tid & 0xffff));
     return { key: 'g8-' + u32(d, 0).toString(16) + '-' + pid.toString(16), species: sp, form: d[0x24], nick: str16(d, 0x58, 12), nicked: !!((iv >>> 31) & 1),
       level: d.length > 0x148 ? d[0x148] : 0, shiny: sx < 16, egg: !!((iv >>> 30) & 1), nature: d[0x21], ability: u16(d, 0x14),
-      item: u16(d, 0x0A), moves: [u16(d, 0x72), u16(d, 0x74), u16(d, 0x76), u16(d, 0x78)], met: u16(d, 0x122), metLevel: d[0x124] & 0x7f, exp: u32(d, 0x10) };
+      item: u16(d, 0x0A), moves: [u16(d, 0x72), u16(d, 0x74), u16(d, 0x76), u16(d, 0x78)], met: met5(u16(d, 0x122)), metLevel: d[0x124] & 0x7f, exp: u32(d, 0x10) };
   }
   function swsh(raw){
     if (raw.length < 0x100000 || raw.length > 0x400000) return null;
@@ -93,7 +93,7 @@ const SAVPARSE = (() => {
     const sx = (u16(d, 0x0C) ^ u16(d, 0x0E) ^ (pid >>> 16) ^ (pid & 0xffff));
     return { key: 'g6-' + u32(d, 0).toString(16) + '-' + pid.toString(16), species: sp, form: d[0x1D] >> 3, nick: str16(d, 0x40, 12), nicked: !!((iv >>> 31) & 1),
       level: d.length > 0xE8 ? d[0xEC] : 0, shiny: sx < 16, egg: !!((iv >>> 30) & 1), nature: d[0x1C], ability: d[0x14],
-      item: u16(d, 0x0A), moves: [u16(d, 0x5A), u16(d, 0x5C), u16(d, 0x5E), u16(d, 0x60)], met: u16(d, 0xDA), metLevel: d[0xDD] & 0x7f, exp: u32(d, 0x10) };
+      item: u16(d, 0x0A), moves: [u16(d, 0x5A), u16(d, 0x5C), u16(d, 0x5E), u16(d, 0x60)], met: met5(u16(d, 0xDA)), metLevel: d[0xDD] & 0x7f, exp: u32(d, 0x10) };
   }
   function gen67(raw){
     const L = G67[raw.length]; if (!L) return null;
@@ -123,7 +123,9 @@ const SAVPARSE = (() => {
       for (let s = 0; s < 30; s++) { const o = BOX + (b * 30 + s) * S; if (o + S > raw.length) break; if (!u32(raw, o) && !u16(raw, o + 8)) continue; const m = pk8(decryptPK(raw.subarray(o, o + S), 0x148, 0x50)); if (m) { m.level = m.level || levelFromExp(m.species, m.exp); mons.push(m); } }
       res.boxes.push({ name: str16(raw, NAMES + b * 0x22, 16) || 'Caja ' + (b + 1), mons });
     }
-    res.badges = null;
+    // medallas: banderas de sistema 124-131 (int32 = 1), dentro de FlagWork (0x04 + 0x4650)
+    let bd = 0; for (let i = 0; i < 8; i++) if (u32(raw, 0x4654 + (124 + i) * 4) === 1) bd++;
+    res.badges = bd;
     res.ot = str16(raw, 0x79BB4, 12);
     if (!res.party.length && !res.boxes.some(b => b.mons.length)) return null;
     return res;
@@ -145,7 +147,7 @@ const SAVPARSE = (() => {
     const iv = u32(dec, M + 4), sx = ((otid & 0xffff) ^ (otid >>> 16) ^ (pid & 0xffff) ^ (pid >>> 16));
     const it = u16(dec, G + 2);
     return { key: 'g3-' + pid.toString(16) + '-' + otid.toString(16), species: sp, form: 0, nick: str3(d, 8, 10), nicked: null,
-      level: party ? d[0x54] : 0, shiny: sx < 8, egg: !!((iv >>> 30) & 1), nature: pid % 25, ability: 0,
+      level: party ? d[0x54] : 0, shiny: sx < 8, egg: !!((iv >>> 30) & 1), nature: pid % 25, ability: 0, abilitySlot: (iv >>> 31) & 1,
       item: it ? (IT3[it] || 0) : 0, moves: [u16(dec, A), u16(dec, A + 2), u16(dec, A + 4), u16(dec, A + 6)], met: dec[M + 1], metLevel: u16(dec, M + 2) & 0x7f, exp: u32(dec, G + 4) };
   }
   function gen3(raw){
@@ -182,6 +184,103 @@ const SAVPARSE = (() => {
     res.ot = str3(raw, S[0], 7);
     return res;
   }
+
+  /* ---------- NDS Gen 5: Negro / Blanco / Negro 2 / Blanco 2 (.sav de melonDS, DeSmuME…) ---------- */
+  // PK5: bloques de 0x20 cifrados con LCRNG (semilla = checksum) y barajados según el PID
+  function decryptPK5(src){
+    const d = new Uint8Array(src), pid = u32(d, 0);
+    lcrypt(d, 8, 0x88, u16(d, 6));
+    if (d.length > 0x88) lcrypt(d, 0x88, d.length, pid);
+    const sv = ((pid & 0x3E000) >>> 13) % 24, out = new Uint8Array(d);
+    for (let i = 0; i < 4; i++) { const s = BP[sv * 4 + i]; out.set(d.subarray(8 + s * 32, 8 + (s + 1) * 32), 8 + i * 32); }
+    let cs = 0; for (let i = 8; i < 0x88; i += 2) cs = (cs + u16(out, i)) & 0xffff;
+    return cs === u16(d, 6) ? out : null;
+  }
+  const str5 = (d, o, n) => { let s = ''; for (let i = 0; i < n; i++) { const c = u16(d, o + i * 2); if (!c || c === 0xFFFF) break; s += String.fromCharCode(c); } return s; };
+  // lugares especiales (regalos, intercambios…) van detrás en la lista loc5
+  const met5 = v => v >= 60000 ? 1300 + v - 60000 : v >= 40000 ? 1100 + v - 40000 : v >= 30000 ? 1000 + v - 30000 : v;
+  function pk5(d, party){
+    if (!d) return null;
+    const sp = u16(d, 8); if (!sp || sp > 649) return null;
+    const pid = u32(d, 0), iv = u32(d, 0x38);
+    const sx = (u16(d, 0x0C) ^ u16(d, 0x0E) ^ (pid >>> 16) ^ (pid & 0xffff));
+    const met = u16(d, 0x80);
+    return { key: 'g5-' + pid.toString(16) + '-' + u16(d, 6).toString(16) + '-' + u16(d, 0x0C).toString(16), species: sp, form: d[0x40] >> 3,
+      nick: str5(d, 0x48, 11), nicked: !!((iv >>> 31) & 1), level: party ? d[0x8C] : 0, shiny: sx < 8, egg: !!((iv >>> 30) & 1),
+      nature: d[0x41], ability: d[0x15], item: u16(d, 0x0A), moves: [u16(d, 0x28), u16(d, 0x2A), u16(d, 0x2C), u16(d, 0x2E)],
+      met: met5(met), metLevel: d[0x84] & 0x7f, exp: u32(d, 0x10) };
+  }
+  function gen5(raw){
+    if (raw.length !== 0x80000) return null;
+    const T = 0x19400, ver = raw[T + 0x1F];
+    if (ver < 20 || ver > 23) return null;
+    const PARTY = 0x18E00, count = u32(raw, PARTY + 4); if (count > 6) return null;
+    const res = { game: ver >= 22 ? 'b2w2' : 'bw', loc: 'loc5', party: [], boxes: [] };
+    for (let i = 0; i < count; i++) { const o = PARTY + 8 + i * 220; const m = pk5(decryptPK5(raw.subarray(o, o + 220)), true); if (m) res.party.push(m); }
+    for (let b = 0; b < 24; b++) {
+      const mons = [];
+      for (let s = 0; s < 30; s++) { const o = 0x400 + b * 0x1000 + s * 136; const m = pk5(decryptPK5(raw.subarray(o, o + 136)), false); if (m) { m.level = levelFromExp(m.species, m.exp); mons.push(m); } }
+      res.boxes.push({ name: str5(raw, 0x04 + b * 0x28, 20) || 'Caja ' + (b + 1), mons });
+    }
+    // medallas: Negro/Blanco en 0x21204, Negro 2/Blanco 2 en 0x21104
+    res.badges = countBits(raw[ver < 22 ? 0x21204 : 0x21104]);
+    res.ot = str5(raw, T + 4, 8);
+    return res;
+  }
+
+  /* ---------- NDS Gen 4: Diamante / Perla / Platino / HeartGold / SoulSilver (.sav de melonDS, DeSmuME…) ---------- */
+  let G4CH = [];
+  const str4 = (d, o, n) => { let s = ''; for (let i = 0; i < n; i++) { const c = u16(d, o + i * 2); if (c === 0xFFFF) break; const ch = G4CH[c]; if (ch) s += String.fromCharCode(ch); } return s.trim(); };
+  const crc16 = (d, a, b) => { let c = 0xFFFF; for (let i = a; i < b; i++) { c ^= d[i] << 8; for (let k = 0; k < 8; k++) c = c & 0x8000 ? ((c << 1) ^ 0x1021) & 0xffff : (c << 1) & 0xffff; } return c; };
+  // tamaños de los bloques (general / cajas) y posiciones de cada juego
+  const G4 = [
+    { game: 'dppt', gs: 0xC100, ft: 0x14, ss: 0x121E0, st: 0xC100, party: 0x98, tr: 0x64, names: 0x11EE4, gap: 0 },
+    { game: 'dppt', gs: 0xCF2C, ft: 0x14, ss: 0x121E4, st: 0xCF2C, party: 0xA0, tr: 0x68, names: 0x11EE8, gap: 0 },
+    { game: 'hgss', gs: 0xF628, ft: 0x10, ss: 0x12310, st: 0xF700, party: 0x98, tr: 0x64, names: 0x12008, gap: 0x10 }
+  ];
+  // de las dos copias del archivo se queda con la más reciente que tenga el checksum bien
+  function pick4(raw, off, size, ft){
+    let best = null;
+    for (const p of [0, 0x40000]) {
+      const a = p + off, f = a + size - ft;
+      if (f + ft > raw.length || crc16(raw, a, f) !== u16(raw, a + size - 2)) continue;
+      const n = ft === 0x14 ? u32(raw, f) * 4294967296 + u32(raw, f + 4) : u32(raw, f);
+      if (!best || n > best.n) best = { a, n };
+    }
+    return best && best.a;
+  }
+  const met4 = v => v >= 3000 ? 1100 + v - 3000 : v >= 2000 ? 1000 + v - 2000 : v;
+  function pk4(d, party){
+    if (!d) return null;
+    const sp = u16(d, 8); if (!sp || sp > 493) return null;
+    const pid = u32(d, 0), iv = u32(d, 0x38);
+    const sx = (u16(d, 0x0C) ^ u16(d, 0x0E) ^ (pid >>> 16) ^ (pid & 0xffff));
+    const met = u16(d, 0x46) || u16(d, 0x80);
+    return { key: 'g4-' + pid.toString(16) + '-' + u16(d, 6).toString(16) + '-' + u16(d, 0x0C).toString(16), species: sp, form: d[0x40] >> 3,
+      nick: str4(d, 0x48, 11), nicked: !!((iv >>> 31) & 1), level: party ? d[0x8C] : 0, shiny: sx < 8, egg: !!((iv >>> 30) & 1),
+      nature: pid % 25, ability: d[0x15], item: u16(d, 0x0A), moves: [u16(d, 0x28), u16(d, 0x2A), u16(d, 0x2C), u16(d, 0x2E)],
+      met: met4(met), metLevel: d[0x84] & 0x7f, exp: u32(d, 0x10) };
+  }
+  function gen4(raw){
+    if (raw.length !== 0x80000 || !G4CH.length) return null;
+    for (const L of G4) {
+      const g = pick4(raw, 0, L.gs, L.ft); if (g === null) continue;
+      const res = { game: L.game, loc: 'loc4', party: [], boxes: [] };
+      const count = u32(raw, g + L.party - 4); if (count > 6) continue;
+      for (let i = 0; i < count; i++) { const o = g + L.party + i * 236; const m = pk4(decryptPK5(raw.subarray(o, o + 236)), true); if (m) res.party.push(m); }
+      const s = pick4(raw, L.st, L.ss, L.ft);
+      if (s !== null) for (let b = 0; b < 18; b++) {
+        const mons = [];
+        for (let k = 0; k < 30; k++) { const o = s + 4 + b * (30 * 136 + L.gap) + k * 136; const m = pk4(decryptPK5(raw.subarray(o, o + 136)), false); if (m) { m.level = levelFromExp(m.species, m.exp); mons.push(m); } }
+        res.boxes.push({ name: str4(raw, s + L.names + b * 0x28, 20) || 'Caja ' + (b + 1), mons });
+      }
+      // medallas de Sinnoh / Johto (+ Kanto en HGSS)
+      res.badges = countBits(raw[g + L.tr + 0x1A]) + (L.game === 'hgss' ? countBits(raw[g + L.tr + 0x1F]) : 0);
+      res.ot = str4(raw, g + L.tr, 8);
+      return res;
+    }
+    return null;
+  }
   const countBits = v => { let n = 0; for (; v; v &= v - 1) n++; return n; };
   // nivel desde la experiencia, con la curva de crecimiento de cada especie
   let GR = '';
@@ -200,8 +299,8 @@ const SAVPARSE = (() => {
 
   function parse(bytes){
     const raw = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-    return swsh(raw) || bdsp(raw) || gen67(raw) || gen3(raw);
+    return swsh(raw) || bdsp(raw) || gen67(raw) || gen5(raw) || gen4(raw) || gen3(raw);
   }
-  return { parse, setGrowth: g => { GR = g || ''; }, setGen3: (sp, it) => { SP3 = sp || []; IT3 = it || []; } };
+  return { parse, setGrowth: g => { GR = g || ''; }, setGen3: (sp, it) => { SP3 = sp || []; IT3 = it || []; }, setGen4: ch => { G4CH = ch || []; } };
 })();
 if (typeof module !== 'undefined') module.exports = SAVPARSE;
