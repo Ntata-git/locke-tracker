@@ -18,8 +18,9 @@ let h = read('solo.html')
   .replace('__EN__', () => esc(read('en.json')))
   .replace('__SAVJS__', () => read('savparse.js').replace(/if \(typeof module[^\n]*\n?/, ''))
   .replace('__SAVTXT__', () => esc(read('savtxt.json')))
-  .replace('__LEVELS__', () => esc(read('levels.json')));
-const left = h.match(/__(XLSX|DEX|GAMES|GENTYPES|PS2P|CP\d+|TITAN|MOVES|EN|SAVJS|SAVTXT|LEVELS)__/g);
+  .replace('__LEVELS__', () => esc(read('levels.json')))
+  .replace('__I18N__', () => esc(read('i18n_en.json')));
+const left = h.match(/__(XLSX|DEX|GAMES|GENTYPES|PS2P|CP\d+|TITAN|MOVES|EN|SAVJS|SAVTXT|LEVELS|I18N)__/g);
 if (left) { console.error('Faltan marcadores:', left); process.exit(1); }
 fs.writeFileSync(path.join(__dirname, '..', 'app', 'index.html'), h);
 console.log('app/index.html listo (' + (h.length / 1024 | 0) + ' KB)');

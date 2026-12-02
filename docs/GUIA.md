@@ -125,11 +125,13 @@ Si juegas en emulador, la app puede leer tu partida y rellenarse sola cada vez q
 | Consola | Juegos | Emulador | Archivo |
 |---|---|---|---|
 | GBA | Rojo Fuego, Verde Hoja, Esmeralda, Rubí, Zafiro | mGBA, VBA-M | `.sav` (junto a la ROM) |
+| DS | Diamante, Perla, Platino, HeartGold, SoulSilver | melonDS, DeSmuME | `.sav` (junto a la ROM) |
+| DS | Negro, Blanco, Negro 2, Blanco 2 | melonDS, DeSmuME | `.sav` (junto a la ROM) |
 | 3DS | X/Y, Rubí Omega/Zafiro Alfa, Sol/Luna, Ultrasol/Ultraluna | Lime3DS, Citra, Azahar | `main` |
 | Switch | Espada / Escudo | Ryujinx, Yuzu | `main` |
 | Switch | Diamante Brillante / Perla Reluciente | Ryujinx, Yuzu | `SaveData.bin` |
 
-**Para encontrar el archivo:** en Lime3DS, Ryujinx y Yuzu, clic derecho sobre el juego → **Abrir ubicación de los datos de guardado**.
+**Para encontrar el archivo:** en GBA y DS (mGBA, melonDS, DeSmuME) el `.sav` está junto a la ROM, con el mismo nombre. En Lime3DS, Ryujinx y Yuzu, clic derecho sobre el juego → **Abrir ubicación de los datos de guardado**.
 
 **El cementerio:** renombra una caja del PC como **MUERTOS** (o CEMENTERIO, DEAD o RIP). Lo que metas ahí pasa al cementerio y resta una vida. Si no quieres renombrar ninguna, elige la caja en **Ajustes → Caja del cementerio**.
 
@@ -140,7 +142,7 @@ Si juegas en emulador, la app puede leer tu partida y rellenarse sola cada vez q
 - **Regalos y lugares fuera del mapa** (Estación de Par, Pueblo Paleta, zonas de una ROM) se añaden solos como zona extra.
 - **La app nunca modifica tu partida:** solo la lee.
 - **Los randomizers y las ROMs en inglés funcionan igual.** No son compatibles los hacks que cambian el formato (Radical Red, Unbound) ni las ROMs japonesas.
-- **Aún no compatibles:** DS (Platino, HGSS, Negro/Blanco), Game Boy y Escarlata/Púrpura. Esos se siguen apuntando a mano.
+- **Aún no compatibles:** Game Boy (Rojo/Azul/Amarillo, Oro/Plata/Cristal), Let's Go, Leyendas Arceus y Escarlata/Púrpura. Esos se siguen apuntando a mano.
 
 ![Vincular con el juego](img/vincular.jpg)
 
@@ -159,6 +161,8 @@ Si juegas en emulador, la app puede leer tu partida y rellenarse sola cada vez q
 ## Ajustes, apariencia y atajos de teclado
 
 En **⚙ Ajustes** están el juego, el nombre de la partida, el entrenador, "Restar vida automáticamente", el guardado y las copias, y la vinculación con el emulador.
+
+**Idioma:** el botón con la bandera, arriba junto a la ayuda, cambia la app entre español e inglés. Se queda guardado para la próxima vez.
 
 **Apariencia:**
 

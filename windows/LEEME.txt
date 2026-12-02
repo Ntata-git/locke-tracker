@@ -1,4 +1,4 @@
-LOCKE TRACKER - Windows (v1.1)
+LOCKE TRACKER - Windows (v1.2)
 App gratuita hecha por fans para llevar retos Locke (Nuzlocke, Randomlocke,
 Soul Link...). Sin relación con Nintendo, Game Freak ni The Pokémon Company.
 
@@ -20,6 +20,8 @@ Soul Link...). Sin relación con Nintendo, Game Freak ni The Pokémon Company.
    archivo "main" de tu emulador (también puedes arrastrarlo a la ventana).
    - GBA (mGBA, VBA-M…): Rubí, Zafiro, Esmeralda, Rojo Fuego, Verde Hoja (archivo .sav,
      en la misma carpeta que la ROM). Funciona igual con ROMs randomizadas.
+   - DS (melonDS, DeSmuME): Diamante, Perla, Platino, HeartGold, SoulSilver, Negro, Blanco,
+     Negro 2 y Blanco 2 (archivo .sav, junto a la ROM).
    - 3DS (Lime3DS, Citra, Azahar): X/Y, Rubí Omega/Zafiro Alfa, Sol/Luna, Ultrasol/Ultraluna.
      En el emulador: clic derecho en el juego > "Abrir ubicación de los datos de guardado".
    - Switch (Ryujinx, Yuzu): Espada y Escudo (archivo "main") y Diamante Brillante / Perla Reluciente (archivo "SaveData.bin").

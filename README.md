@@ -27,7 +27,8 @@
 - **Mapa de zonas:** todas las zonas en orden, con las que ya capturaste, las que fallaste y la siguiente.
 - **Vidas y muertes:** una muerte se registra con un toque, resta una vida y se puede deshacer.
 - **Varios Lockes a la vez:** cambia entre tus partidas con un clic.
-- **Pokédex y movimientos** en español, filtrados al juego de tu partida.
+- **Pokédex y movimientos** filtrados al juego de tu partida.
+- **Español e inglés:** cambia el idioma con la bandera de arriba (🇪🇸 / 🇬🇧).
 
 ![Barra superior](docs/img/barra-superior.jpg)
 
@@ -67,6 +68,8 @@ Si juegas en emulador, la app lee tu partida (sin modificarla nunca) y se actual
 | Consola | Juegos | Emulador | Archivo |
 |---|---|---|---|
 | GBA | Rojo Fuego, Verde Hoja, Esmeralda, Rubí, Zafiro | mGBA, VBA-M | `.sav` (junto a la ROM) |
+| DS | Diamante, Perla, Platino, HeartGold, SoulSilver | melonDS, DeSmuME | `.sav` (junto a la ROM) |
+| DS | Negro, Blanco, Negro 2, Blanco 2 | melonDS, DeSmuME | `.sav` (junto a la ROM) |
 | 3DS | X/Y, Rubí Omega/Zafiro Alfa, Sol/Luna, Ultrasol/Ultraluna | Lime3DS, Citra, Azahar | `main` |
 | Switch | Espada / Escudo | Ryujinx, Yuzu | `main` |
 | Switch | Diamante Brillante / Perla Reluciente | Ryujinx, Yuzu | `SaveData.bin` |

@@ -1,7 +1,7 @@
 {
   "name": "locke-tracker",
   "productName": "Locke Tracker",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Tracker para retos Locke de Pokémon",
   "main": "main.js",
   "author": "Ntata_ (Locke Tracker, app de fans)"
